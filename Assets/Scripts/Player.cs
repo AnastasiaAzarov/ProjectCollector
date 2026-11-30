@@ -1,13 +1,14 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class Player : MonoBehaviour
 {
-    public float jumpForce = 8f;
+    public float jumpForce = 15f;
     
     private Rigidbody2D rb;
     private Animator animator;
 
-    private bool isGrounded = false;
+    private bool isGrounded = true;
 
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -16,14 +17,16 @@ public class Player : MonoBehaviour
         rb = GetComponent<Rigidbody2D>();
 
         animator = GetComponent<Animator>();
+
+        animator.SetBool("IsGrounded", true);
     }
 
     // Update is called once per frame
     void Update()
     {
-        if (Input.GetKeyDown(KeyCode.Space) && isGrounded)
+        if (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame && isGrounded)
         {
-            Jump();
+            Jump ();
         }
     }
 
@@ -41,7 +44,7 @@ public class Player : MonoBehaviour
         CheckGround(collision);
     }
 
-    void OisionStay2D(Collision2D collision)
+    void OnCollisionStay2D(Collision2D collision)
     {
         CheckGround(collision);
     }
@@ -49,7 +52,17 @@ public class Player : MonoBehaviour
     void CheckGround(Collision2D collision)
     {
         if (collision.gameObject.layer != LayerMask.NameToLayer("Ground"))
-        return ;
+        {
+            return ;
+
+        }
+
+        if(rb.linearVelocity.y > 0.01f)
+        {
+            return;
+            
+        }
+        
 
         foreach (ContactPoint2D contact in collision.contacts)
         {
